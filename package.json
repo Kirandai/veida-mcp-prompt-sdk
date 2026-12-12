@@ -1,0 +1,25 @@
+{
+  "name": "veida-mcp-prompt-sdk",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node ESM SDK, CLI, Agent Skill, and interactive workbench for Veida AI MCP (https://veida.ai/api/mcp) and 4-layer image & photo-edit prompt compilation.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "bin": {
+    "veida-mcp": "./src/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agent-skill",
+    "ai-image-generator",
+    "photo-editor",
+    "prompt-engineering",
+    "veida-ai"
+  ],
+  "license": "MIT",
+  "homepage": "https://veida.ai/"
+}

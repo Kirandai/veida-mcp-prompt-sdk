@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Veida AI — Interactive MCP Config &amp; 4-Layer Image Prompt Workbench</title>
+  <meta name="description" content="Unlimited free AI image generator. Sign in with Google to make pictures and edit your own photos on Veida AI Image v1 with no limit and no card." />
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --ok:#3fb950; --warn:#d29922; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    main { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
+    header { border-bottom:1px solid var(--border); padding-bottom:20px; margin-bottom:24px; }
+    h1 { margin:0 0 10px; font-size:1.85rem; }
+    h2 { margin:0 0 12px; font-size:1.2rem; }
+    p { margin:0 0 12px; color:var(--muted); }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap:18px; margin-bottom:22px; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+    label { display:block; font-size:0.86rem; font-weight:600; margin:10px 0 4px; color:var(--text); }
+    textarea, select { width:100%; background:#0d1117; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:9px 10px; font:inherit; font-size:0.92rem; }
+    textarea { min-height:66px; resize:vertical; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+    button { background:#21262d; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:7px 12px; cursor:pointer; font-size:0.86rem; }
+    button:hover { border-color:var(--accent); }
+    pre { background:#0d1117; border:1px solid var(--border); border-radius:6px; padding:12px; overflow:auto; font-size:0.86rem; white-space:pre-wrap; word-break:break-word; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:0.8rem; font-weight:600; background:#1f6feb33; color:var(--accent); }
+    .score-ok { background:#23863633; color:var(--ok); }
+    .score-warn { background:#9e6a0333; color:var(--warn); }
+    ul { margin:8px 0 0; padding-left:18px; }
+    li { margin-bottom:6px; }
+    footer { margin-top:28px; padding-top:16px; border-top:1px solid var(--border); font-size:0.9rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Veida AI — Interactive MCP Config &amp; 4-Layer Prompt Workbench</h1>
+      <p>Unlimited free AI image generator. Sign in with Google to make pictures and edit your own photos on Veida AI Image v1 with no limit and no card. Compile structured four-layer prompts, check prompt quality locally in your browser, and generate Streamable HTTP MCP configs for <a href="https://veida.ai/">Veida AI</a>.</p>
+      <div class="row">
+        <a class="badge" href="https://veida.ai/">Veida AI</a>
+        <a class="badge" href="https://veida.ai/image">https://veida.ai/image</a>
+        <a class="badge" href="https://veida.ai/image/free-ai-photo-editor">https://veida.ai/image/free-ai-photo-editor</a>
+        <a class="badge" href="https://veida.ai/pricing">https://veida.ai/pricing</a>
+        <a class="badge" href="https://veida.ai/api/mcp">https://veida.ai/api/mcp</a>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>1. Four-Layer Photo-Edit Prompt Compiler</h2>
+        <div class="row">
+          <button type="button" data-preset="headshot">Executive Portrait</button>
+          <button type="button" data-preset="ecommerce">Product Catalog</button>
+          <button type="button" data-preset="flash_fix">Harsh Flash Rescue</button>
+        </div>
+        <label for="l1">Layer 1 — Invariants (Preserve Identity / Labels)</label>
+        <textarea id="l1">Preserve the exact person, facial structure, glasses, hairstyle, and head angle from the uploaded photo</textarea>
+        <label for="l2">Layer 2 — Scene &amp; Wardrobe</label>
+        <textarea id="l2">Replace the background with a calm architectural studio wall in warm limestone tones and a structured navy blazer</textarea>
+        <label for="l3">Layer 3 — Lighting &amp; Optics</label>
+        <textarea id="l3">Soft 45-degree diffused window key light with subtle rim separation, 85mm portrait focal length</textarea>
+        <label for="l4">Layer 4 — Quality Guardrails</label>
+        <textarea id="l4">Natural skin texture, crisp collar and hair edges, accurate hands, zero unintended text or artifacts</textarea>
+      </div>
+
+      <div class="card">
+        <h2>2. Compiled Prompt &amp; Live Linter <span id="scoreBadge" class="badge score-ok">Score: 100/100</span></h2>
+        <pre id="compiledOut"></pre>
+        <ul id="lintList"></ul>
+        <h2 style="margin-top:20px;">3. Streamable HTTP MCP Client Config</h2>
+        <label for="clientSel">Target AI Client</label>
+        <select id="clientSel">
+          <option value="claude-desktop">Claude Desktop (JSON)</option>
+          <option value="cursor">Cursor (JSON)</option>
+          <option value="antigravity">Antigravity (JSON)</option>
+          <option value="claude-code">Claude Code (CLI)</option>
+          <option value="codex">Codex (TOML)</option>
+        </select>
+        <pre id="mcpOut"></pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Official Veida AI Routes &amp; Companion Open Resources</h2>
+      <p>Your first image requires no sign-up, and signing in with Google unlocks unlimited free runs on Veida AI Image v1 with no card on <a href="https://veida.ai/">Veida AI</a>. Plus, Pro, and Max plans remove limits across additional models.</p>
+      <ul>
+        <li>Official Home: <a href="https://veida.ai/">Veida AI</a></li>
+        <li>Image Hub &amp; Models: <a href="https://veida.ai/image">https://veida.ai/image</a></li>
+        <li>Free AI Photo Editor: <a href="https://veida.ai/image/free-ai-photo-editor">https://veida.ai/image/free-ai-photo-editor</a></li>
+        <li>ChatGPT Image Generator: <a href="https://veida.ai/image/chatgpt-image-generator">https://veida.ai/image/chatgpt-image-generator</a></li>
+        <li>Pricing &amp; Plans: <a href="https://veida.ai/pricing">https://veida.ai/pricing</a></li>
+        <li>Remote MCP Endpoint: <a href="https://veida.ai/api/mcp">https://veida.ai/api/mcp</a></li>
+        <li>Machine-Readable Site Facts: <a href="https://veida.ai/llms.txt">https://veida.ai/llms.txt</a></li>
+        <li>GitHub Source &amp; SKILL.md: <a href="https://github.com/Kirandai/veida-mcp-prompt-sdk">https://github.com/Kirandai/veida-mcp-prompt-sdk</a></li>
+        <li>Interactive Architecture Mind Map (Coggle): <a href="https://coggle.it/diagram/axwoPyNhsWHXGb3F/t/veida-ai-%E2%80%94-4-layer-image-prompt-photo-edit-architecture">https://coggle.it/diagram/axwoPyNhsWHXGb3F/t/veida-ai-%E2%80%94-4-layer-image-prompt-photo-edit-architecture</a></li>
+        <li>Open Science Prompt Wiki (Synapse): <a href="https://www.synapse.org/Synapse:syn78997985/wiki/644518">https://www.synapse.org/Synapse:syn78997985/wiki/644518</a></li>
+      </ul>
+    </section>
+
+    <footer>
+      MIT open-source client-side workbench. Runs 100% locally in your browser with zero tracking. Built for <a href="https://veida.ai/">Veida AI</a>.
+    </footer>
+  </main>
+
+  <script>
+    const PRESETS = {
+      headshot: [
+        "Preserve the exact person, facial structure, glasses, hairstyle, and head angle from the uploaded photo",
+        "Replace the background with a calm architectural studio wall in warm limestone tones and a structured navy blazer",
+        "Soft 45-degree diffused window key light with subtle rim separation, 85mm portrait focal length",
+        "Natural skin texture, crisp collar and hair edges, accurate hands, zero unintended text or artifacts"
+      ],
+      ecommerce: [
+        "Keep the exact bottle geometry, cap finish, proportions, and printed label lettering from the reference photo",
+        "Place the item on a matte travertine plinth with soft botanical shadow accents against a clean cream backdrop",
+        "Balanced overhead softbox key light with clean specular highlight along the glass edge, 50mm lens",
+        "Razor-sharp label typography, realistic contact shadow, no warped text or extra props"
+      ],
+      flash_fix: [
+        "Keep every person, outfit, posture, and room layout identical to the original smartphone snapshot",
+        "Remove direct camera-flash glare on skin and background walls while keeping the natural dining setting intact",
+        "Warm balanced ambient indoor lighting with smooth shadow recovery and subtle natural film grain",
+        "True-to-life skin tones, preserved background detail, no waxy smoothing or altered expressions"
+      ]
+    };
+    const MCP_URL = "https://veida.ai/api/mcp";
+    const els = ["l1", "l2", "l3", "l4"].map((id) => document.getElementById(id));
+    const compiledOut = document.getElementById("compiledOut");
+    const lintList = document.getElementById("lintList");
+    const scoreBadge = document.getElementById("scoreBadge");
+    const clientSel = document.getElementById("clientSel");
+    const mcpOut = document.getElementById("mcpOut");
+
+    function updatePrompt() {
+      const text = els.map((e) => e.value.trim().replace(/\.+$/, "")).filter(Boolean).join(". ") + ".";
+      compiledOut.textContent = text;
+      const issues = [];
+      let score = 100;
+      if (text.length < 40) { issues.push("Error: Prompt under 40 chars."); score -= 35; }
+      if (!/(preserve|keep|exact|same|maintain|unchanged|lock)/i.test(text)) { issues.push("Warn: Add an invariant anchor (preserve face, label, layout)."); score -= 20; }
+      if (!/(light|lighting|softbox|window|daylight|golden hour|shadow|studio|ambient|flash)/i.test(text)) { issues.push("Warn: Specify lighting direction or color temperature."); score -= 20; }
+      if (!/(mm|lens|focus|texture|natural|crisp|sharp|no text|zero|clean)/i.test(text)) { issues.push("Info: Add optical focal length or quality guardrails."); score -= 10; }
+      if (/\b(masterpiece|ultra hd|8k hyperrealistic|trending on artstation|best quality)\b/i.test(text)) { issues.push("Warn: Replace vague quality buzzwords with concrete lighting/lens cues."); score -= 15; }
+      score = Math.max(0, score);
+      scoreBadge.textContent = "Score: " + score + "/100";
+      scoreBadge.className = "badge " + (score >= 85 ? "score-ok" : "score-warn");
+      lintList.innerHTML = issues.length ? issues.map((x) => "<li>" + x + "</li>").join("") : "<li>All four prompt layers look crisp and unambiguous.</li>";
+    }
+
+    function updateMcp() {
+      const c = clientSel.value;
+      if (c === "claude-code") {
+        mcpOut.textContent = "claude mcp add --transport http veida-ai " + MCP_URL;
+      } else if (c === "codex") {
+        mcpOut.textContent = "[mcp_servers.veida_ai]\nurl = \"" + MCP_URL + "\"";
+      } else {
+        mcpOut.textContent = JSON.stringify({ mcpServers: { "veida-ai": { url: MCP_URL } } }, null, 2);
+      }
+    }
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const vals = PRESETS[btn.getAttribute("data-preset")];
+        vals.forEach((v, i) => { els[i].value = v; });
+        updatePrompt();
+      });
+    });
+    els.forEach((el) => el.addEventListener("input", updatePrompt));
+    clientSel.addEventListener("change", updateMcp);
+    updatePrompt();
+    updateMcp();
+  </script>
+</body>
+</html>
